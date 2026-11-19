@@ -4,4 +4,5 @@ sqlalchemy
 psycopg[binary]
 langchain[mcp]
 langchain-openai
+langfuse>=5.0.0
 pytest
