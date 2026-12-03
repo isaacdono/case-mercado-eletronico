@@ -7,6 +7,7 @@ from langchain_openai import ChatOpenAI
 from langfuse import observe
 from langfuse.langchain import CallbackHandler
 
+from app.agent.guardrails import GUARDRAILS
 from app.schemas.requisicao import DecisaoAgente, MensagemHistorico
 
 logger = logging.getLogger(__name__)
@@ -81,6 +82,7 @@ async def executar_agente(
             tools=mcp_tools,
             system_prompt=SYSTEM_PROMPT,
             response_format=DecisaoAgente,
+            middleware=GUARDRAILS,
         )
 
         resultado = await agent.ainvoke(
