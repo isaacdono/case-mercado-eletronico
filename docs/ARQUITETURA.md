@@ -138,7 +138,8 @@ erDiagram
 ├── backend/                     # API FastAPI + Agente LangChain
 │   ├── app/
 │   │   ├── agent/
-│   │   │   └── runner.py        # Agente create_agent + MCPAdapter + OpenRouter
+│   │   │   ├── guardrails.py    # Middlewares nativos LangChain (PII, injection, orçamento)
+│   │   │   └── runner.py        # Agente create_agent + MCPAdapter + OpenRouter + Langfuse
 │   │   ├── api/
 │   │   │   └── requisicoes.py   # Endpoints POST/GET /requisicoes
 │   │   ├── db/

@@ -46,7 +46,7 @@ make test
   - Instrumentação direta com `@observe` e `CallbackHandler` do `langfuse` no `runner.py`, rastreando chamadas ao LLM (tokens e latência) e acionamentos das tools MCP.
 - **Falhas e Guardrails:**
   - Falhas ou timeouts na DummyJSON são capturados no servidor MCP e tratados pelo agente com mensagens claras, sem inventar produtos ou quebrar a aplicação.
-  - Respostas fora do escopo do agente são respondidas de forma educada.
+  - Guardrails de entrada e saída via middlewares nativos do LangChain (`guardrails.py`): mascaramento de PII (`PIIMiddleware` para e-mail, cartão e CPF), limite de chamadas ao modelo (`ModelCallLimitMiddleware`), bloqueio determinístico de *prompt injection* e limite de tamanho (`@before_agent`), e validação de orçamento/valores dos itens aprovados (`@after_agent`).
 
 ---
 
