@@ -39,6 +39,7 @@ htmlcov/
 # Frontend / Node
 node_modules/
 frontend/dist/
+.vite/
 
 
 

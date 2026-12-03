@@ -3,6 +3,7 @@ import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from langfuse import get_client
 from sqlalchemy import text
 import uvicorn
 
@@ -24,6 +25,7 @@ async def lifespan(app: FastAPI):
         conn.execute(text("ALTER TABLE itens_requisicao ADD COLUMN IF NOT EXISTS frete VARCHAR(150)"))
     logger.info("Startup concluído: conexão com PostgreSQL e tabelas verificadas.")
     yield
+    get_client().shutdown()
 
 
 app = FastAPI(

@@ -7,7 +7,7 @@
 
 ## 1. Visão Geral da Arquitetura
 
-O ecossistema é orquestrado via `docker compose` com quatro serviços desacoplados:
+O ecossistema é orquestrado via `docker compose` com os quatro serviços da aplicação e a stack local de observabilidade (Langfuse):
 
 ```mermaid
 flowchart TD
@@ -29,9 +29,10 @@ flowchart TD
         Postgres[(PostgreSQL 16)]
     end
 
-    subgraph ExternalAPIs["Serviços Externos"]
+    subgraph ExternalAPIs["Serviços Externos & Observabilidade"]
         OpenRouter[(OpenRouter LLM)]
         DummyJSON[(DummyJSON API)]
+        Langfuse[(Langfuse Self-Hosted)]
     end
 
     UI <-->|HTTP / JSON| API
@@ -40,6 +41,7 @@ flowchart TD
     Agent <-->|MCP Protocol / SSE| ExternalMCP
     ExternalMCP <-->|HTTP GET| DummyJSON
     API <-->|SQLAlchemy ORM| Postgres
+    Agent -.->|@observe + CallbackHandler| Langfuse
 ```
 
 ---
@@ -54,7 +56,8 @@ flowchart TD
 | **Servidor MCP** | Python `mcp` SDK (`FastMCP`) | Servidor isolado via transporte SSE que expõe `buscar_produtos` e `detalhar_produto` consumindo a DummyJSON. |
 | **LLM Provider** | OpenRouter API | Modelo com suporte a *Tool Calling* e *Structured Output*. |
 | **Banco de Dados** | PostgreSQL 16 + SQLAlchemy | Armazenamento relacional das requisições e seus itens com criação automática no startup (`lifespan`). |
-| **Orquestração** | Docker Compose & Makefile | Inicialização dos 4 containers em rede isolada com hot reload e atalhos de automação. |
+| **Observabilidade** | Langfuse Self-Hosted + SDK `langfuse>=5` | Stack local no Compose (`langfuse-web`, `langfuse-worker`, ClickHouse, Redis, MinIO, Postgres) + `@observe` e `CallbackHandler` rastreando LLM, tools MCP, latência e tokens. |
+| **Orquestração** | Docker Compose & Makefile | Inicialização dos containers em rede isolada com hot reload e atalhos de automação. |
 
 ---
 

@@ -12,15 +12,16 @@ Aplicação desenvolvida para o case técnico de **AI Forward Deployed Engineer 
 
 
 
-2. Suba os quatro serviços (`postgres`, `mcp_server`, `backend`, `frontend`):
+2. Suba os serviços da aplicação e a stack local do **Langfuse** (`postgres`, `mcp_server`, `backend`, `frontend` + serviços `langfuse-*`):
    ```bash
    docker compose up --build -d # ou make up
    ```
-**OBS:** Poder ser que o Postgres demore a iniciar.
+**OBS:** Pode ser que o Postgres e as migrações iniciais do Langfuse demorem ~30–60s na primeira subida.
 
 3. Acesse:
    - **Chat B2B (Frontend React):** [http://localhost:5173](http://localhost:5173)
    - **API FastAPI (Docs / Swagger):** [http://localhost:8000/docs](http://localhost:8000/docs)
+   - **Langfuse (Observabilidade Local):** [http://localhost:3000](http://localhost:3000) *(credenciais iniciais no `.env.example`: `admin@me.local` / `AdminMe123!`)*
 
 ### Rodando os Testes
 ```bash
@@ -40,6 +41,9 @@ make test
 - **Tool Calling Dinâmico + Persistência Determinística:**
   - O agente utiliza `langchain[mcp]` (`MCPAdapter` + `create_agent` via OpenRouter) para descobrir as ferramentas do servidor MCP e decidir autonomamente quando buscar ou detalhar produtos, sem fluxo fixo no código.
   - O uso de `response_format` (`DecisaoAgente`) separa o raciocínio não-determinístico do LLM da gravação determinística no PostgreSQL (realizada na rota FastAPI apenas quando há itens aprovados).
+- **Observabilidade Local (Langfuse):**
+  - Stack **Langfuse self-hosted** no `docker-compose.yaml` (`langfuse-web`, `langfuse-worker`, `langfuse-postgres`, `langfuse-clickhouse`, `langfuse-redis`, `langfuse-minio`) com inicialização *headless* (`LANGFUSE_INIT_*`) já conectada ao `backend`.
+  - Instrumentação direta com `@observe` e `CallbackHandler` do `langfuse` no `runner.py`, rastreando chamadas ao LLM (tokens e latência) e acionamentos das tools MCP.
 - **Falhas e Guardrails:**
   - Falhas ou timeouts na DummyJSON são capturados no servidor MCP e tratados pelo agente com mensagens claras, sem inventar produtos ou quebrar a aplicação.
   - Respostas fora do escopo do agente são respondidas de forma educada.

@@ -4,6 +4,8 @@ from typing import List, Optional
 from langchain.agents import create_agent
 from langchain.mcp import MCPAdapter
 from langchain_openai import ChatOpenAI
+from langfuse import observe
+from langfuse.langchain import CallbackHandler
 
 from app.schemas.requisicao import DecisaoAgente, MensagemHistorico
 
@@ -57,6 +59,7 @@ Analise a mensagem do usuário junto com o histórico da conversa e classifique 
 """
 
 
+@observe(name="executar-agente", as_type="agent")
 async def executar_agente(
     mensagem_usuario: str,
     historico: Optional[List[MensagemHistorico]] = None,
@@ -80,7 +83,10 @@ async def executar_agente(
             response_format=DecisaoAgente,
         )
 
-        resultado = await agent.ainvoke({"messages": mensagens_contexto})
+        resultado = await agent.ainvoke(
+            {"messages": mensagens_contexto},
+            config={"callbacks": [CallbackHandler()]},
+        )
 
     for msg in resultado.get("messages", []):
         for tc in getattr(msg, "tool_calls", []) or []:
