@@ -43,7 +43,7 @@ make test
   - O uso de `response_format` (`DecisaoAgente`) separa o raciocínio não-determinístico do LLM da gravação determinística no PostgreSQL (realizada na rota FastAPI apenas quando há itens aprovados).
 - **Observabilidade Local (Langfuse):**
   - Stack **Langfuse self-hosted** no `docker-compose.yaml` (`langfuse-web`, `langfuse-worker`, `langfuse-postgres`, `langfuse-clickhouse`, `langfuse-redis`, `langfuse-minio`) com inicialização *headless* (`LANGFUSE_INIT_*`) já conectada ao `backend`.
-  - Instrumentação via SDK `langfuse` (OpenTelemetry + `CallbackHandler` do LangChain) rastreando cada requisição por `session_id`, descoberta/chamadas de tools MCP, chamadas ao LLM (tokens e latência), persistência no PostgreSQL e score de emissão (`requisicao_emitida` / `erro_execucao`).
+  - Instrumentação direta com `@observe` e `CallbackHandler` do `langfuse` no `runner.py`, rastreando chamadas ao LLM (tokens e latência) e acionamentos das tools MCP.
 - **Falhas e Guardrails:**
   - Falhas ou timeouts na DummyJSON são capturados no servidor MCP e tratados pelo agente com mensagens claras, sem inventar produtos ou quebrar a aplicação.
   - Respostas fora do escopo do agente são respondidas de forma educada.

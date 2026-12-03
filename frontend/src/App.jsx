@@ -35,13 +35,7 @@ function MeLogo() {
   );
 }
 
-const gerarSessionId = () =>
-  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-    ? crypto.randomUUID()
-    : `sess-${Date.now()}`;
-
 export default function App() {
-  const [sessionId] = useState(gerarSessionId);
   const [messages, setMessages] = useState([
     {
       id: "welcome",
@@ -93,7 +87,7 @@ export default function App() {
       const res = await fetch(`${API_BASE_URL}/requisicoes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mensagem: trimmed, historico, session_id: sessionId }),
+        body: JSON.stringify({ mensagem: trimmed, historico }),
       });
 
       if (!res.ok) {

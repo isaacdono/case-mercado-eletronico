@@ -41,8 +41,7 @@ flowchart TD
     Agent <-->|MCP Protocol / SSE| ExternalMCP
     ExternalMCP <-->|HTTP GET| DummyJSON
     API <-->|SQLAlchemy ORM| Postgres
-    API -.->|OTel Traces & Scores| Langfuse
-    Agent -.->|CallbackHandler + Spans| Langfuse
+    Agent -.->|@observe + CallbackHandler| Langfuse
 ```
 
 ---
@@ -57,7 +56,7 @@ flowchart TD
 | **Servidor MCP** | Python `mcp` SDK (`FastMCP`) | Servidor isolado via transporte SSE que expõe `buscar_produtos` e `detalhar_produto` consumindo a DummyJSON. |
 | **LLM Provider** | OpenRouter API | Modelo com suporte a *Tool Calling* e *Structured Output*. |
 | **Banco de Dados** | PostgreSQL 16 + SQLAlchemy | Armazenamento relacional das requisições e seus itens com criação automática no startup (`lifespan`). |
-| **Observabilidade** | Langfuse Self-Hosted + SDK `langfuse>=5` | Stack local no Compose (`langfuse-web`, `langfuse-worker`, ClickHouse, Redis, MinIO, Postgres) + OTel & `CallbackHandler` rastreando LLM, MCP, latência, tokens e scores. |
+| **Observabilidade** | Langfuse Self-Hosted + SDK `langfuse>=5` | Stack local no Compose (`langfuse-web`, `langfuse-worker`, ClickHouse, Redis, MinIO, Postgres) + `@observe` e `CallbackHandler` rastreando LLM, tools MCP, latência e tokens. |
 | **Orquestração** | Docker Compose & Makefile | Inicialização dos containers em rede isolada com hot reload e atalhos de automação. |
 
 ---
@@ -146,13 +145,10 @@ erDiagram
 │   │   │   └── session.py       # Engine, SessionLocal e Base SQLAlchemy
 │   │   ├── models/
 │   │   │   └── requisicao.py    # Tabelas Requisicao e ItemRequisicao
-│   │   ├── observability/
-│   │   │   └── langfuse.py      # Tracing OTel, CallbackHandler e scores Langfuse
 │   │   ├── schemas/
 │   │   │   └── requisicao.py    # Schemas Pydantic de entrada, decisão e saída
 │   │   └── main.py              # Inicialização FastAPI, CORS e criação de tabelas
 │   ├── tests/
-│   │   ├── test_langfuse.py     # Testes unitários da integração Langfuse
 │   │   └── test_pedidos.py      # Suíte pytest com 5 pedidos de teste do agente
 │   ├── requirements.txt
 │   └── Dockerfile

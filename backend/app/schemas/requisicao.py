@@ -15,7 +15,6 @@ class PedidoChatInput(BaseModel):
 
     mensagem: str
     historico: List[MensagemHistorico] = []
-    session_id: Optional[str] = None
 
 
 class ItemEscolhido(BaseModel):

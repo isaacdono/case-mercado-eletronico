@@ -3,12 +3,12 @@ import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from langfuse import get_client
 from sqlalchemy import text
 import uvicorn
 
 from app.db.session import Base, engine
 from app.api.requisicoes import router as requisicoes_router
-from app.observability.langfuse import finalizar_langfuse, langfuse_habilitado
 
 logging.basicConfig(
     level=logging.INFO,
@@ -23,13 +23,9 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     with engine.begin() as conn:
         conn.execute(text("ALTER TABLE itens_requisicao ADD COLUMN IF NOT EXISTS frete VARCHAR(150)"))
-    logger.info(
-        "Startup concluído: conexão com PostgreSQL verificada | Langfuse=%s (%s).",
-        "ativo" if langfuse_habilitado() else "desabilitado",
-        os.getenv("LANGFUSE_BASE_URL", "https://cloud.langfuse.com"),
-    )
+    logger.info("Startup concluído: conexão com PostgreSQL e tabelas verificadas.")
     yield
-    finalizar_langfuse()
+    get_client().shutdown()
 
 
 app = FastAPI(
